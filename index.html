@@ -16,6 +16,10 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script>
   body {
   margin: 0;
   background: #111;

@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#181818">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hashmi Shorts</title>
 <style>
 * { box-sizing: border-box; }
-body {
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Hashmi Shorts ready"))
+      .catch(error => console.log(error));
+  });
+}
+</script>
+  body {
   margin: 0;
   background: #111;
   color: white;

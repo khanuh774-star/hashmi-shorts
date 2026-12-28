@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hashmi Shorts</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #181818;
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff4267;
+}
+#feed {
+  height: calc(100dvh - 125px);
+  max-width: 480px;
+  margin: auto;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  background: black;
+}
+.short {
+  height: 100%;
+  position: relative;
+  scroll-snap-align: start;
+  display: grid;
+  place-items: center;
+  background: black;
+}
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.info {
+  position: absolute;
+  bottom: 20px;
+  left: 15px;
+  max-width: 65%;
+  text-shadow: 1px 1px 5px black;
+  pointer-events: none;
+}
+.actions {
+  position: absolute;
+  right: 12px;
+  bottom: 24px;
+  display: grid;
+  gap: 10px;
+}
+button {
+  border: 0;
+  border-radius: 20px;
+  padding: 10px 15px;
+  background: #ff4267;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+}
+footer {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#empty {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+<header>Hashmi Shorts</header>
+
+<main id="feed">
+  <div id="empty">
+    <h2>Welcome to Hashmi Shorts</h2>
+    <p>Apni pehli video upload karo.</p>
+  </div>
+</main>
+
+<footer>
+  <button id="upload">+ Upload Video</button>
+  <input id="file" type="file" accept="video/*" multiple hidden>
+</footer>
+
+<script>
+const feed = document.getElementById("feed");
+const file = document.getElementById("file");
+
+document.getElementById("upload").onclick = () => file.click();
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const video = entry.target.querySelector("video");
+    if (!video) return;
+    if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  });
+}, { root: feed, threshold: 0.75 });
+
+file.onchange = () => {
+  const files = Array.from(file.files).filter(f =>
+    f.type.startsWith("video/")
+  );
+  if (!files.length) return;
+
+  document.getElementById("empty")?.remove();
+
+  let first;
+  files.forEach(f => {
+    const card = document.createElement("section");
+    card.className = "short";
+
+    const video = document.createElement("video");
+    video.src = URL.createObjectURL(f);
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.onclick = () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const name = document.createElement("strong");
+    name.textContent = "@Hashmi";
+    const caption = document.createElement("p");
+    caption.textContent = f.name;
+    info.append(name, caption);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const like = document.createElement("button");
+    let liked = false;
+    like.textContent = "♡ 0";
+    like.onclick = () => {
+      liked = !liked;
+      like.textContent = liked ? "♥ 1" : "♡ 0";
+    };
+
+    const sound = document.createElement("button");
+    sound.textContent = "Sound ON";
+    sound.onclick = () => {
+      video.muted = !video.muted;
+      sound.textContent = video.muted ? "Sound ON" : "Sound OFF";
+      video.play().catch(() => {});
+    };
+
+    actions.append(like, sound);
+    card.append(video, info, actions);
+    feed.append(card);
+    observer.observe(card);
+    if (!first) first = card;
+  });
+
+  first?.scrollIntoView({ block: "nearest" });
+  file.value = "";
+};
+</script>
+</body>
+</html>
